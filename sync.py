@@ -302,7 +302,7 @@ _cidades_crm = {}     # cidade -> id, aprendidas dos imóveis do CRM (inclui os 
 
 def _aprender_cidade(im):
     """A API só lista nos filtros as cidades com imóvel publicado; os imóveis do CRM ensinam as outras."""
-    c, cid = im.get("cidade"), im.get("id_cidade")
+    c, cid = im.get("cidade"), im.get("cidade_id") or im.get("id_cidade")
     if isinstance(c, dict):
         cid, c = cid or c.get("id"), c.get("nome")
     if isinstance(c, str) and c.strip() and cid:
