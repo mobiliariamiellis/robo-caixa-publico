@@ -1,0 +1,41 @@
+name: Robô Imóveis Caixa → ImobTotal
+
+on:
+  schedule:
+    # a cada 2 horas (horário UTC). A Colibex atualiza o XML de madrugada.
+    - cron: "20 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      simulacao:
+        description: "Só simular (não grava nada no ImobTotal)?"
+        type: choice
+        options: ["sim", "nao"]
+        default: "sim"
+      forcar_retirada:
+        description: "Liberar a retirada de imóveis que saíram da Caixa mesmo com o XML bem menor que o CRM?"
+        type: choice
+        options: ["nao", "sim"]
+        default: "nao"
+
+concurrency:
+  group: robo-caixa
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Sincronizar
+        env:
+          IMOBTOTAL_TOKEN: ${{ secrets.IMOBTOTAL_TOKEN }}
+          COLIBEX_XML_URL: ${{ secrets.COLIBEX_XML_URL }}
+          # Rodadas automáticas só gravam depois que a variável ROBO_ATIVO = sim for criada.
+          SIMULACAO: ${{ ((github.event_name == 'workflow_dispatch' && inputs.simulacao == 'sim') || (github.event_name == 'schedule' && vars.ROBO_ATIVO != 'sim')) && '1' || '0' }}
+          FORCAR_RETIRADA: ${{ (github.event_name == 'workflow_dispatch' && inputs.forcar_retirada == 'sim') && '1' || '0' }}
+        run: python sync.py

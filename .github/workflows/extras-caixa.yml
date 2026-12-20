@@ -1,0 +1,53 @@
+name: Extras Caixa (matrícula, financiamento, selo)
+
+on:
+  schedule:
+    # de hora em hora, no minuto 50 (o robô principal roda no minuto 20, de 2 em 2 horas)
+    - cron: "50 * * * *"
+  workflow_dispatch:
+    inputs:
+      simulacao:
+        description: "Só simular (não grava nada no ImobTotal)?"
+        type: choice
+        options: ["sim", "nao"]
+        default: "sim"
+      so_refs:
+        description: "Teste: só estes imóveis (referências separadas por vírgula). Vazio = todos."
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # para guardar o selo_estado.json
+
+concurrency:
+  group: robo-caixa   # nunca roda junto com o robô principal
+  cancel-in-progress: false
+
+jobs:
+  extras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow
+      - name: Matrícula, filtro de financiamento e selo
+        env:
+          IMOBTOTAL_TOKEN: ${{ secrets.IMOBTOTAL_TOKEN }}
+          COLIBEX_XML_URL: ${{ secrets.COLIBEX_XML_URL }}
+          SO_REFS: ${{ inputs.so_refs }}
+          # igual ao robô principal: rodadas automáticas só gravam com a variável ROBO_ATIVO = sim
+          SIMULACAO: ${{ ((github.event_name == 'workflow_dispatch' && inputs.simulacao == 'sim') || (github.event_name == 'schedule' && vars.ROBO_ATIVO != 'sim')) && '1' || '0' }}
+        run: python extras_caixa.py
+      - name: Guardar selo_estado.json
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain selo_estado.json dados/caixa_lista_cache.json)" ]; then
+            git config user.name "robo-caixa"
+            git config user.email "robo-caixa@users.noreply.github.com"
+            git add selo_estado.json dados/caixa_lista_cache.json
+            git commit -m "Atualiza selo_estado.json"
+            git pull --rebase -q && git push
+          fi
