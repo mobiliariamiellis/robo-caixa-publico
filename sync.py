@@ -267,6 +267,7 @@ def imoveis_caixa_no_crm():
             raise SystemExit(f"Erro ao listar imóveis do CRM: {r.status_code} {r.text[:300]}")
         j = r.json()
         for im in j.get("imoveis", []):
+            _aprender_cidade(im)
             ref = (im.get("referencia") or "").strip()
             if ref.startswith(PREFIXO):
                 achados[ref] = im
@@ -274,7 +275,7 @@ def imoveis_caixa_no_crm():
             break
         pagina += 1
         time.sleep(0.4)
-    log(f"CRM: {len(achados)} imóveis da Caixa já cadastrados")
+    log(f"CRM: {len(achados)} imóveis da Caixa já cadastrados ({len(_cidades_crm)} cidades com imóvel no CRM)")
     return achados
 
 
@@ -296,6 +297,16 @@ def refs_na_categoria():
 
 
 _cidades_api = None   # cache das cidades do ImobTotal (só baixa se faltar alguma)
+_cidades_crm = {}     # cidade -> id, aprendidas dos imóveis do CRM (inclui os não publicados)
+
+
+def _aprender_cidade(im):
+    """A API só lista nos filtros as cidades com imóvel publicado; os imóveis do CRM ensinam as outras."""
+    c, cid = im.get("cidade"), im.get("id_cidade")
+    if isinstance(c, dict):
+        cid, c = cid or c.get("id"), c.get("nome")
+    if isinstance(c, str) and c.strip() and cid:
+        _cidades_crm.setdefault(norm(c), cid)
 _bairros_api = None   # cache de todos os bairros do ImobTotal
 
 
@@ -328,7 +339,7 @@ def buscar_cidade_no_imobtotal(x):
             r = api("GET", "/imoveis/filtros", params={"nocache": 1})
             _cidades_api = {norm(c.get("nome")): c.get("id")
                             for c in _lista(r.json(), "cidades")} if r.status_code == 200 else {}
-        cid = _cidades_api.get(nome)
+        cid = _cidades_api.get(nome) or _cidades_crm.get(nome)
         if not cid:
             # cidade nova, ainda sem imóveis, não aparece nos filtros: acha pelo bairro dela
             if _bairros_api is None:
