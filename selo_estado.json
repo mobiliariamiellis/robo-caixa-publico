@@ -824,10 +824,10 @@
  },
  "IMCX1555523428930RS": {
   "capa": "real",
-  "id_foto_selo": 51351708,
+  "id_foto_selo": 51503672,
   "layout": 2,
   "selos": [
-   "iptu"
+   "financia"
   ]
  },
  "IMCX1555524187163RS": {
@@ -1784,10 +1784,6 @@
  },
  "IMCX8787703011883RS": {
   "id_foto_selo": 50869695,
-  "layout": 2
- },
- "IMCX8787703648873RS": {
-  "id_foto_selo": 50643348,
   "layout": 2
  },
  "IMCX8787704007456RS": {
