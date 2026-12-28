@@ -396,14 +396,6 @@
    "iptu"
   ]
  },
- "IMCX10284144RS": {
-  "capa": "real",
-  "id_foto_selo": 51202695,
-  "layout": 2,
-  "selos": [
-   "financia"
-  ]
- },
  "IMCX10285646RS": {
   "capa": "real",
   "id_foto_selo": 51351414,
@@ -426,14 +418,6 @@
   "layout": 2,
   "selos": [
    "iptu"
-  ]
- },
- "IMCX10291037RS": {
-  "capa": "real",
-  "id_foto_selo": 51201887,
-  "layout": 2,
-  "selos": [
-   "financia"
   ]
  },
  "IMCX10295144RS": {
@@ -549,14 +533,6 @@
    "iptu"
   ]
  },
- "IMCX1444406668496RS": {
-  "capa": "real",
-  "id_foto_selo": 51201885,
-  "layout": 2,
-  "selos": [
-   "financia"
-  ]
- },
  "IMCX1444406771173RS": {
   "id_foto_selo": 50644298,
   "layout": 2
@@ -660,14 +636,6 @@
  "IMCX1444417828473RS": {
   "id_foto_selo": 50631378,
   "layout": 2
- },
- "IMCX1444418687768RS": {
-  "capa": "real",
-  "id_foto_selo": 51201882,
-  "layout": 2,
-  "selos": [
-   "financia"
-  ]
  },
  "IMCX1444419175973RS": {
   "capa": "real",
@@ -817,14 +785,6 @@
  "IMCX1555523428930RS": {
   "capa": "real",
   "id_foto_selo": 51503672,
-  "layout": 2,
-  "selos": [
-   "financia"
-  ]
- },
- "IMCX1555524187163RS": {
-  "capa": "real",
-  "id_foto_selo": 51202696,
   "layout": 2,
   "selos": [
    "financia"
